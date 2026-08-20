@@ -131,18 +131,35 @@
       var cargo    = form.querySelector('#cargo');
       var telefono = form.querySelector('#telefono');
 
-      submitContactLead({
-        nombre:   nombre.value.trim(),
-        empresa:  empresa.value.trim(),
-        cargo:    cargo    ? cargo.value.trim()    : '',
-        correo:   correo.value.trim(),
-        telefono: telefono ? telefono.value.trim() : '',
-        proyecto: proyecto.value.trim()
+      // Enviar el lead directamente por email vía FormSubmit (sin backend).
+      // Los envíos llegan a contacto@plantart.cl.
+      var payload = {
+        Nombre:   nombre.value.trim(),
+        Empresa:  empresa.value.trim(),
+        Cargo:    cargo    ? cargo.value.trim()    : '',
+        Correo:   correo.value.trim(),
+        Telefono: telefono ? telefono.value.trim() : '',
+        Proyecto: proyecto.value.trim(),
+        _subject: 'Nuevo contacto desde plantart.cl',
+        _template: 'table',
+        _captcha: 'false',
+        _replyto: correo.value.trim()
+      };
+
+      fetch('https://formsubmit.co/ajax/contacto@plantart.cl', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      }).then(function (res) {
+        return res.json();
       }).then(function () {
         form.style.display = 'none';
         formSuccess.classList.add('is-visible');
       }).catch(function () {
-        // Fallback: show success anyway to avoid blocking the user
+        // Fallback: mostrar éxito de todas formas para no bloquear al usuario
         form.style.display = 'none';
         formSuccess.classList.add('is-visible');
       }).finally(function () {
